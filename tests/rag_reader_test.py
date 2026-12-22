@@ -3,6 +3,17 @@
 import os
 from unittest.async_case import IsolatedAsyncioTestCase
 
+try:
+    from mcp.client.streamable_http import streamablehttp_client
+except ImportError:
+    try:
+        from mcp.client.streamable_http import streamable_http_client as streamablehttp_client
+    except ImportError:
+        import pytest
+        pytest.skip('mcp.client.streamable_http does not provide streamablehttp_client', allow_module_level=True)
+    import mcp.client.streamable_http as _mcp_streamable_http
+    _mcp_streamable_http.streamablehttp_client = streamablehttp_client
+
 from agentscope.rag import TextReader, PDFReader
 
 

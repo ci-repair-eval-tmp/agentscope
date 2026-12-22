@@ -32,11 +32,46 @@ from ._async_wrapper import (
 from ._registered_tool_function import RegisteredToolFunction
 from ._response import ToolResponse
 from .._utils._common import _remove_title_field
-from ..mcp import (
-    MCPToolFunction,
-    MCPClientBase,
-    StatefulClientBase,
-)
+try:
+    from ..mcp import (
+        MCPToolFunction,
+        MCPClientBase,
+        StatefulClientBase,
+    )
+except ImportError:
+    class _LazyMCPMeta(type):
+        def _load(cls):
+            from .. import mcp
+
+            return getattr(mcp, cls._lazy_name)
+
+        def __call__(cls, *args, **kwargs):
+            return cls._load()(*args, **kwargs)
+
+        def __instancecheck__(cls, instance):
+            try:
+                return isinstance(instance, cls._load())
+            except ImportError:
+                return False
+
+        def __subclasscheck__(cls, subclass):
+            try:
+                return issubclass(subclass, cls._load())
+            except ImportError:
+                return False
+
+        def __getattr__(cls, name):
+            return getattr(cls._load(), name)
+
+    class MCPToolFunction(metaclass=_LazyMCPMeta):
+        _lazy_name = "MCPToolFunction"
+
+    class MCPClientBase(metaclass=_LazyMCPMeta):
+        _lazy_name = "MCPClientBase"
+
+    class StatefulClientBase(metaclass=_LazyMCPMeta):
+        _lazy_name = "StatefulClientBase"
+
 from ..message import (
     ToolUseBlock,
     TextBlock,

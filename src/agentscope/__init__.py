@@ -8,7 +8,7 @@ from . import exception
 from . import module
 from . import message
 from . import model
-from . import tool
+# from . import tool  # Lazily imported below to avoid optional MCP dependency issues.
 from . import formatter
 from . import memory
 from . import agent
@@ -26,6 +26,13 @@ from ._logging import (
 )
 from .hooks import _equip_as_studio_hooks
 from ._version import __version__
+
+
+def __getattr__(name):
+    if name == 'tool':
+        from . import tool as _tool
+        return _tool
+    raise AttributeError(f'module {__name__!r} has no attribute {name!r}')
 
 
 def init(
