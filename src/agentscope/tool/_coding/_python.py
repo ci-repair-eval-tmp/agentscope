@@ -12,8 +12,10 @@ import shortuuid
 
 from ...message import TextBlock
 from .._response import ToolResponse
+
 os.environ["PYTHONUTF8"] = "1"
 os.environ["PYTHONIOENCODING"] = "utf-8"
+
 
 async def execute_python_code(
     code: str,
@@ -35,7 +37,6 @@ async def execute_python_code(
             The response containing the return code, standard output, and
             standard error of the executed code.
     """
-
     with tempfile.TemporaryDirectory() as temp_dir:
         temp_file = os.path.join(temp_dir, f"tmp_{shortuuid.uuid()}.py")
         with open(temp_file, "w", encoding="utf-8") as f:
@@ -55,7 +56,6 @@ async def execute_python_code(
             stdout_str = stdout.decode("utf-8")
             stderr_str = stderr.decode("utf-8")
             returncode = proc.returncode
-
         except asyncio.TimeoutError:
             stderr_suffix = (
                 f"TimeoutError: The code execution exceeded "
