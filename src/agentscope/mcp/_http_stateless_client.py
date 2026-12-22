@@ -6,11 +6,20 @@ from typing import Any, Callable, Awaitable, Literal, List
 import mcp.types
 from mcp import ClientSession
 from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
 
 from . import MCPToolFunction
 from ._client_base import MCPClientBase
 from ..tool import ToolResponse
+
+try:
+    from mcp.client.streamable_http import streamable_http_client
+except ImportError:  # pragma: no cover - older mcp releases
+    from mcp.client.streamable_http import (
+        streamablehttp_client as streamable_http_client,
+    )
+
+# Keep the name used by the rest of this module.
+streamablehttp_client = streamable_http_client
 
 
 class HttpStatelessClient(MCPClientBase):
