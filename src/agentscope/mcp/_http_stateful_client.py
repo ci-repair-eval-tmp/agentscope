@@ -3,7 +3,12 @@
 from typing import Any, Literal
 
 from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
+try:
+    from mcp.client.streamable_http import streamable_http_client
+except ImportError:  # Compatibility with older versions of mcp
+    from mcp.client.streamable_http import (
+        streamablehttp_client as streamable_http_client,
+    )
 
 from ._stateful_client_base import StatefulClientBase
 
@@ -67,7 +72,7 @@ class HttpStatefulClient(StatefulClientBase):
         self.transport = transport
 
         if self.transport == "streamable_http":
-            self.client = streamablehttp_client(
+            self.client = streamable_http_client(
                 url=url,
                 headers=headers,
                 timeout=timeout,
