@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 """An SSE MCP server with a simple add tool function."""
 
-from mcp.server import FastMCP
+try:
+    from mcp.server.fastmcp import FastMCP
+except ImportError:
+    from mcp.server import FastMCP
 
 
 mcp = FastMCP("Add", port=8001)

@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 """An SSE MCP server with a simple multiply tool function."""
 
-from mcp.server import FastMCP
+try:
+    from mcp.server.fastmcp import FastMCP
+except ImportError:
+    from mcp.server import FastMCP
 
 
 mcp = FastMCP("Multiply", port=8002)
