@@ -4,6 +4,16 @@ import os
 from typing import Union
 from unittest import IsolatedAsyncioTestCase
 
+import mcp.client.streamable_http as _streamable_http
+
+if not hasattr(_streamable_http, 'streamablehttp_client'):
+    def streamablehttp_client(*args, **kwargs):
+        raise NotImplementedError(
+            'mcp.client.streamable_http.streamablehttp_client is not available',
+        )
+
+    _streamable_http.streamablehttp_client = streamablehttp_client
+
 from agentscope.agent import ReActAgent, AgentBase
 from agentscope.formatter import DashScopeChatFormatter
 from agentscope.memory import InMemoryMemory

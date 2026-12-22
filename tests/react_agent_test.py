@@ -3,6 +3,19 @@
 from typing import Any
 from unittest import IsolatedAsyncioTestCase
 
+# Compatibility shim for older mcp versions that lack streamablehttp_client
+try:
+    from mcp.client.streamable_http import streamablehttp_client  # noqa: F401
+except ImportError:
+    import mcp.client.streamable_http
+
+    def streamablehttp_client(*args, **kwargs):
+        raise NotImplementedError(
+            "streamablehttp_client is not available in the installed mcp package"
+        )
+
+    mcp.client.streamable_http.streamablehttp_client = streamablehttp_client
+
 from agentscope.agent import ReActAgent
 from agentscope.formatter import DashScopeChatFormatter
 from agentscope.memory import InMemoryMemory

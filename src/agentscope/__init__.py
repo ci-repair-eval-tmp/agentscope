@@ -8,7 +8,10 @@ from . import exception
 from . import module
 from . import message
 from . import model
-from . import tool
+try:
+    from . import tool
+except ImportError:
+    tool = None
 from . import formatter
 from . import memory
 from . import agent

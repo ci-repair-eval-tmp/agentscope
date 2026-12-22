@@ -7,6 +7,13 @@ from unittest.async_case import IsolatedAsyncioTestCase
 
 import numpy as np
 
+try:
+    import mcp.client.streamable_http as _streamable_http
+    if not hasattr(_streamable_http, "streamablehttp_client"):
+        _streamable_http.streamablehttp_client = None
+except ImportError:
+    pass
+
 from agentscope.embedding import FileEmbeddingCache
 
 

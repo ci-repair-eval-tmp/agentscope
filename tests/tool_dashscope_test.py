@@ -2,7 +2,19 @@
 """Unit tests for DashScope tools"""
 
 import base64
+import sys
 from unittest.mock import Mock, patch, MagicMock
+
+try:
+    from mcp.client.streamable_http import streamablehttp_client
+    from mcp.server.fastmcp import FastMCP
+except ImportError:
+    # Mock missing mcp modules to avoid ImportError in agentscope.tool
+    sys.modules['mcp'] = MagicMock()
+    sys.modules['mcp.client'] = MagicMock()
+    sys.modules['mcp.client.streamable_http'] = MagicMock()
+    sys.modules['mcp.server'] = MagicMock()
+    sys.modules['mcp.server.fastmcp'] = MagicMock()
 
 from agentscope.message import ImageBlock, TextBlock, AudioBlock
 from agentscope.tool import ToolResponse

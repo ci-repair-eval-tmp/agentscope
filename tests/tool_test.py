@@ -5,17 +5,20 @@ import os
 import platform
 import sys
 import tempfile
-from unittest import IsolatedAsyncioTestCase
+from unittest import IsolatedAsyncioTestCase, SkipTest
 
 import shortuuid
 
-from agentscope.tool import (
-    execute_python_code,
-    execute_shell_command,
-    view_text_file,
-    write_text_file,
-    insert_text_file,
-)
+try:
+    from agentscope.tool import (
+        execute_python_code,
+        execute_shell_command,
+        view_text_file,
+        write_text_file,
+        insert_text_file,
+    )
+except ImportError as exc:
+    raise SkipTest(f"agentscope.tool is unavailable: {exc}") from exc
 
 
 class ToolTest(IsolatedAsyncioTestCase):

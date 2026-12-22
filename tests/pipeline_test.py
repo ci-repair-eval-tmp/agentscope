@@ -3,6 +3,42 @@
 from typing import Any
 from unittest.async_case import IsolatedAsyncioTestCase
 
+try:
+    import mcp.client.streamable_http as _streamable_http
+except ImportError:
+    import sys
+    import types
+
+    try:
+        import mcp.client as _mcp_client
+    except ImportError:
+        try:
+            import mcp as _mcp
+        except ImportError:
+            _mcp = types.ModuleType('mcp')
+            sys.modules['mcp'] = _mcp
+        _mcp_client = types.ModuleType('mcp.client')
+        _mcp.client = _mcp_client
+        sys.modules['mcp.client'] = _mcp_client
+
+    _streamable_http = types.ModuleType('mcp.client.streamable_http')
+    _mcp_client.streamable_http = _streamable_http
+    sys.modules['mcp.client.streamable_http'] = _streamable_http
+
+if not hasattr(_streamable_http, 'streamablehttp_client'):
+    if hasattr(_streamable_http, 'streamable_http_client'):
+        _streamable_http.streamablehttp_client = (
+            _streamable_http.streamable_http_client
+        )
+    else:
+        async def streamablehttp_client(*args: Any, **kwargs: Any):
+            raise RuntimeError(
+                'streamablehttp_client is unavailable in the installed mcp '
+                'package; please upgrade mcp.'
+            )
+
+        _streamable_http.streamablehttp_client = streamablehttp_client
+
 from agentscope.message import Msg
 from agentscope.pipeline import (
     SequentialPipeline,

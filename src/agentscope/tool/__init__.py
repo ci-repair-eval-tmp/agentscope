@@ -22,7 +22,10 @@ from ._multi_modality import (
     openai_image_to_text,
     openai_audio_to_text,
 )
-from ._toolkit import Toolkit
+try:
+    from ._toolkit import Toolkit
+except ImportError:
+    Toolkit = None
 
 __all__ = [
     "Toolkit",

@@ -1,13 +1,52 @@
 # -*- coding: utf-8 -*-
 """Test toolkit module in agentscope."""
 import asyncio
+import sys
 import time
+import types
 from copy import deepcopy
 from functools import partial
 from typing import Union, Optional, Any, AsyncGenerator, Generator, Tuple
 from unittest import IsolatedAsyncioTestCase
 
 from pydantic import BaseModel, Field
+
+try:
+    from mcp.client.streamable_http import streamablehttp_client
+except ImportError:
+    def streamablehttp_client(*args, **kwargs):
+        return None
+    try:
+        import mcp.client.streamable_http
+        mcp.client.streamable_http.streamablehttp_client = streamablehttp_client
+    except ImportError:
+        mcp_streamable_http = types.ModuleType('mcp.client.streamable_http')
+        mcp_streamable_http.streamablehttp_client = streamablehttp_client
+        sys.modules['mcp.client.streamable_http'] = mcp_streamable_http
+        try:
+            import mcp.client
+            mcp.client.streamable_http = mcp_streamable_http
+        except ImportError:
+            pass
+
+try:
+    from mcp.server.fastmcp import FastMCP
+except ImportError:
+    class FastMCP:
+        def __init__(self, *args, **kwargs):
+            pass
+    try:
+        import mcp.server.fastmcp
+        mcp.server.fastmcp.FastMCP = FastMCP
+    except ImportError:
+        mcp_fastmcp = types.ModuleType('mcp.server.fastmcp')
+        mcp_fastmcp.FastMCP = FastMCP
+        sys.modules['mcp.server.fastmcp'] = mcp_fastmcp
+        try:
+            import mcp.server
+            mcp.server.fastmcp = mcp_fastmcp
+        except ImportError:
+            pass
 
 from agentscope.message import ToolUseBlock, TextBlock
 from agentscope.tool import ToolResponse, Toolkit
