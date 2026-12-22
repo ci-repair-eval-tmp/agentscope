@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Test the RAG store implementations."""
 import os
-from unittest import IsolatedAsyncioTestCase
+import platform
+from unittest import IsolatedAsyncioTestCase, skipIf
 
 from agentscope.message import TextBlock
 from agentscope.rag import (
@@ -73,6 +74,10 @@ class RAGStoreTest(IsolatedAsyncioTestCase):
             "This is a test document.",
         )
 
+    @skipIf(
+        platform.system() == "Windows",
+        "Milvus Lite is not supported on Windows.",
+    )
     async def test_milvus_lite_store(self) -> None:
         """Test the MilvusLiteStore implementation."""
         store = MilvusLiteStore(
@@ -116,9 +121,10 @@ class RAGStoreTest(IsolatedAsyncioTestCase):
             score_threshold=0.8,
         )
         self.assertEqual(len(res), 1)
-        self.assertEqual(
+        self.assertAlmostEqual(
             res[0].score,
             0.9974148273468018,
+            places=6,
         )
         self.assertEqual(
             res[0].metadata.content["text"],

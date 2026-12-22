@@ -3,9 +3,11 @@
 from typing import Any, Literal
 
 from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
 
+from ._client_base import get_streamable_http_client
 from ._stateful_client_base import StatefulClientBase
+
+streamablehttp_client = get_streamable_http_client()
 
 
 class HttpStatefulClient(StatefulClientBase):

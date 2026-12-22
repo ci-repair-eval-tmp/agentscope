@@ -1,12 +1,33 @@
 # -*- coding: utf-8 -*-
 """The base class for MCP clients in AgentScope."""
 from abc import abstractmethod
-from typing import Callable, List
+from typing import Any, Callable, List
 
 import mcp.types
 
 from .._logging import logger
 from ..message import ImageBlock, Base64Source, AudioBlock, TextBlock
+
+
+def get_streamable_http_client() -> Callable[..., Any]:
+    """Get the streamable HTTP client factory from the installed MCP SDK.
+
+    The factory was renamed from ``streamablehttp_client`` to
+    ``streamable_http_client`` in newer versions of the MCP package. Keep
+    supporting both names so the package works across compatible versions.
+    """
+    try:
+        from mcp.client.streamable_http import streamablehttp_client
+    except ImportError as original_error:
+        try:
+            from mcp.client.streamable_http import (
+                streamable_http_client,
+            )
+        except ImportError:
+            raise original_error
+        return streamable_http_client
+
+    return streamablehttp_client
 
 
 class MCPClientBase:
