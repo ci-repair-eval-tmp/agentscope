@@ -3,7 +3,7 @@
 function-level fine-grained control over the MCP servers using standard IO."""
 from typing import Literal
 
-from mcp import stdio_client, StdioServerParameters
+from ._compat import get_stdio_client, get_stdio_server_parameters
 
 from ._stateful_client_base import StatefulClientBase
 
@@ -65,8 +65,8 @@ class StdIOStatefulClient(StatefulClientBase):
         """
         super().__init__(name=name)
 
-        self.client = stdio_client(
-            StdioServerParameters(
+        self.client = get_stdio_client()(
+            get_stdio_server_parameters()(
                 command=command,
                 args=args or [],
                 env=env,

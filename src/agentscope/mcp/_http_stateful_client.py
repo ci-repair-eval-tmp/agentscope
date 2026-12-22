@@ -2,8 +2,7 @@
 """The MCP stateful HTTP client module in AgentScope."""
 from typing import Any, Literal
 
-from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
+from ._compat import get_sse_client, get_streamablehttp_client
 
 from ._stateful_client_base import StatefulClientBase
 
@@ -67,7 +66,7 @@ class HttpStatefulClient(StatefulClientBase):
         self.transport = transport
 
         if self.transport == "streamable_http":
-            self.client = streamablehttp_client(
+            self.client = get_streamablehttp_client()(
                 url=url,
                 headers=headers,
                 timeout=timeout,
@@ -75,7 +74,7 @@ class HttpStatefulClient(StatefulClientBase):
                 **client_kwargs,
             )
         else:
-            self.client = sse_client(
+            self.client = get_sse_client()(
                 url=url,
                 headers=headers,
                 timeout=timeout,

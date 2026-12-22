@@ -1,14 +1,17 @@
 # -*- coding: utf-8 -*-
 """The MCP tool function class in AgentScope."""
 from contextlib import _AsyncGeneratorContextManager
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 import mcp
-from mcp import ClientSession
+from ._compat import get_client_session
 
 from ._client_base import MCPClientBase
 from .._utils._common import _extract_json_schema_from_mcp_tool
 from ..tool import ToolResponse
+
+if TYPE_CHECKING:
+    from mcp.client.session import ClientSession
 
 
 class MCPToolFunction:
@@ -30,7 +33,7 @@ class MCPToolFunction:
         wrap_tool_result: bool,
         client_gen: Callable[..., _AsyncGeneratorContextManager[Any]]
         | None = None,
-        session: ClientSession | None = None,
+        session: "ClientSession | None" = None,
     ) -> None:
         """Initialize the MCP function."""
         self.mcp_name = mcp_name
@@ -61,7 +64,11 @@ class MCPToolFunction:
         if self.client_gen:
             async with self.client_gen() as cli:
                 read_stream, write_stream = cli[0], cli[1]
-                async with ClientSession(read_stream, write_stream) as session:
+                client_session = get_client_session()
+                async with client_session(
+                    read_stream,
+                    write_stream,
+                ) as session:
                     await session.initialize()
                     res = await session.call_tool(
                         self.name,

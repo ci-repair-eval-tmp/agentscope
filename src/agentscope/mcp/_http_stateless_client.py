@@ -4,9 +4,11 @@ from contextlib import _AsyncGeneratorContextManager
 from typing import Any, Callable, Awaitable, Literal, List
 
 import mcp.types
-from mcp import ClientSession
-from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
+from ._compat import (
+    get_client_session,
+    get_sse_client,
+    get_streamablehttp_client,
+)
 
 from . import MCPToolFunction
 from ._client_base import MCPClientBase
@@ -79,10 +81,10 @@ class HttpStatelessClient(MCPClientBase):
     def get_client(self) -> _AsyncGeneratorContextManager[Any]:
         """The disposable MCP client object, which is a context manager."""
         if self.transport == "sse":
-            return sse_client(**self.client_config)
+            return get_sse_client()(**self.client_config)
 
         if self.transport == "streamable_http":
-            return streamablehttp_client(**self.client_config)
+            return get_streamablehttp_client()(**self.client_config)
 
         raise ValueError(
             f"Unsupported transport type: {self.transport}. "
@@ -141,7 +143,8 @@ class HttpStatelessClient(MCPClientBase):
         """
         async with self.get_client() as cli:
             read_stream, write_stream = cli[0], cli[1]
-            async with ClientSession(read_stream, write_stream) as session:
+            client_session = get_client_session()
+            async with client_session(read_stream, write_stream) as session:
                 await session.initialize()
                 res = await session.list_tools()
                 self._tools = res.tools

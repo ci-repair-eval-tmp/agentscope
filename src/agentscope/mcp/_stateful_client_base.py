@@ -6,7 +6,7 @@ from contextlib import AsyncExitStack
 from typing import List
 
 import mcp
-from mcp import ClientSession
+from ._compat import get_client_session
 
 from ._client_base import MCPClientBase
 from ._mcp_function import MCPToolFunction
@@ -58,7 +58,10 @@ class StatefulClientBase(MCPClientBase, ABC):
                 self.client,
             )
             read_stream, write_stream = context[0], context[1]
-            self.session = ClientSession(read_stream, write_stream)
+            self.session = get_client_session()(
+                read_stream,
+                write_stream,
+            )
             await self.stack.enter_async_context(self.session)
             await self.session.initialize()
 
