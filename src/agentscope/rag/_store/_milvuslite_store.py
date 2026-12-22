@@ -1,13 +1,12 @@
 # -*- coding: utf-8 -*-
 """The Milvus Lite vector store implementation."""
-import json
 from typing import Any, Literal, TYPE_CHECKING
 
 from .._reader import Document
 from ._store_base import VDBStoreBase
 from .._document import DocMetadata
-from ..._utils._common import _map_text_to_uuid
 from ...types import Embedding
+from ...message import TextBlock
 
 if TYPE_CHECKING:
     from pymilvus import MilvusClient
@@ -67,12 +66,12 @@ class MilvusLiteStore(VDBStoreBase):
             ) from e
 
         client_kwargs = client_kwargs or {}
-        
+
         # Initialize MilvusClient with uri and optional token
         init_params = {"uri": uri, **client_kwargs}
         if token is not None:
             init_params["token"] = token
-            
+
         self._client = MilvusClient(**init_params)
 
         self.collection_name = collection_name
@@ -105,12 +104,12 @@ class MilvusLiteStore(VDBStoreBase):
 
         # Prepare data for insertion using the new MilvusClient API
         data = []
-        for idx, doc in enumerate(documents):
-            # Generate a unique integer ID based on hash
-            # Use hash of doc_id + chunk_id to create a stable integer ID
+        for doc in documents:
+            # Generate a unique integer ID based on the hash of the document
+            # ID and the chunk ID, so the same chunk always gets the same ID
             id_str = f"{doc.metadata.doc_id}_{doc.metadata.chunk_id}"
-            unique_id = abs(hash(id_str)) % (10 ** 10)  # Keep it within reasonable range
-            
+            unique_id = abs(hash(id_str)) % 10**10
+
             # Prepare data entry with vector and metadata
             entry = {
                 "id": unique_id,
@@ -172,13 +171,12 @@ class MilvusLiteStore(VDBStoreBase):
         for hits in results:
             for hit in hits:
                 # Check score threshold
-                if score_threshold is not None and hit["distance"] < score_threshold:
+                score = hit["distance"]
+                if score_threshold is not None and score < score_threshold:
                     continue
 
                 # Get metadata from entity
                 entity = hit["entity"]
-                from ...message import TextBlock
-                
                 doc_metadata = DocMetadata(
                     content=TextBlock(text=entity.get("content", "")),
                     doc_id=entity.get("doc_id", ""),
@@ -190,7 +188,7 @@ class MilvusLiteStore(VDBStoreBase):
                 collected_res.append(
                     Document(
                         embedding=None,  # Vector not returned by default
-                        score=hit["distance"],
+                        score=score,
                         metadata=doc_metadata,
                     ),
                 )
@@ -200,7 +198,7 @@ class MilvusLiteStore(VDBStoreBase):
     async def delete(
         self,
         ids: list[str] | None = None,
-        filter: str | None = None,
+        filter: str | None = None,  # pylint: disable=redefined-builtin
         **kwargs: Any,
     ) -> None:
         """Delete documents from the Milvus vector store.
