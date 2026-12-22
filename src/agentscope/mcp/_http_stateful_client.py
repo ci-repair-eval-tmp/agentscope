@@ -1,11 +1,25 @@
 # -*- coding: utf-8 -*-
 """The MCP stateful HTTP client module in AgentScope."""
+# pylint: disable=no-name-in-module
 from typing import Any, Literal
 
 from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
 
 from ._stateful_client_base import StatefulClientBase
+
+
+def _get_streamable_http_client() -> Any:
+    """Get the streamable HTTP client of the installed mcp package."""
+    try:
+        from mcp.client.streamable_http import streamablehttp_client
+    except ImportError:  # mcp renamed the client in newer releases
+        from mcp.client.streamable_http import (
+            streamable_http_client as streamablehttp_client,
+        )
+    return streamablehttp_client
+
+
+streamablehttp_client = _get_streamable_http_client()
 
 
 class HttpStatefulClient(StatefulClientBase):

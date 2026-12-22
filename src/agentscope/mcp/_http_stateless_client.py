@@ -1,16 +1,30 @@
 # -*- coding: utf-8 -*-
 """The MCP streamable HTTP server."""
+# pylint: disable=no-name-in-module
 from contextlib import _AsyncGeneratorContextManager
 from typing import Any, Callable, Awaitable, Literal, List
 
 import mcp.types
 from mcp import ClientSession
 from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
 
 from . import MCPToolFunction
 from ._client_base import MCPClientBase
 from ..tool import ToolResponse
+
+
+def _get_streamable_http_client() -> Any:
+    """Get the streamable HTTP client of the installed mcp package."""
+    try:
+        from mcp.client.streamable_http import streamablehttp_client
+    except ImportError:  # mcp renamed the client in newer releases
+        from mcp.client.streamable_http import (
+            streamable_http_client as streamablehttp_client,
+        )
+    return streamablehttp_client
+
+
+streamablehttp_client = _get_streamable_http_client()
 
 
 class HttpStatelessClient(MCPClientBase):
