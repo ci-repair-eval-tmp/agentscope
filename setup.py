@@ -21,7 +21,7 @@ minimal_requires = [
     "docstring_parser",
     "json5",
     "json_repair",
-    "mcp",
+    "mcp>=1.12.4,<2",
     "numpy",
     "openai",
     "python-datauri",
@@ -38,6 +38,7 @@ minimal_requires = [
 extra_requires = [
     "ollama",
     "google-genai",
+    "zai-sdk",
     "Pillow",
     "transformers",
     "jinja2",
