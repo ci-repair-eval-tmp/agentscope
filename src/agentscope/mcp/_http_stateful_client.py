@@ -3,8 +3,8 @@
 from typing import Any, Literal
 
 from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
 
+from ._streamable_http import streamablehttp_client
 from ._stateful_client_base import StatefulClientBase
 
 
