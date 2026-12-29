@@ -26,7 +26,10 @@ dependencies = [
     "docstring_parser",
     "json5",
     "json_repair",
-    "mcp>=1.13",
+    # mcp 2.x removed the 1.x client/server API this package uses
+    # (mcp.client.streamable_http.streamablehttp_client and
+    # mcp.server.FastMCP), so keep the resolved major pinned to 1.x.
+    "mcp>=1.13,<2",
     "numpy",
     "openai",
     "python-datauri",
