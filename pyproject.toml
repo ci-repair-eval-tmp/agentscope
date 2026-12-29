@@ -26,7 +26,8 @@ dependencies = [
     "docstring_parser",
     "json5",
     "json_repair",
-    "mcp>=1.13",
+    # Pin the mcp API line the MCP clients are written against.
+    "mcp>=1.13,<1.14",
     "numpy",
     "openai",
     "python-datauri",
