@@ -3,7 +3,15 @@
 from typing import Any, Literal
 
 from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
+
+try:
+    # The streamable HTTP client was renamed in newer MCP releases.
+    from mcp.client.streamable_http import (
+        streamable_http_client as streamablehttp_client,
+    )
+except ImportError:
+    # Keep support for the original name used by MCP 1.x.
+    from mcp.client.streamable_http import streamablehttp_client
 
 from ._stateful_client_base import StatefulClientBase
 

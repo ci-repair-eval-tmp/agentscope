@@ -6,7 +6,15 @@ from typing import Any, Callable, Awaitable, Literal, List
 import mcp.types
 from mcp import ClientSession
 from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
+
+try:
+    # The streamable HTTP client was renamed in newer MCP releases.
+    from mcp.client.streamable_http import (
+        streamable_http_client as streamablehttp_client,
+    )
+except ImportError:
+    # Keep support for the original name used by MCP 1.x.
+    from mcp.client.streamable_http import streamablehttp_client
 
 from . import MCPToolFunction
 from ._client_base import MCPClientBase
