@@ -5,11 +5,14 @@ from multiprocessing import Process
 from unittest.async_case import IsolatedAsyncioTestCase
 
 import mcp.types
-from mcp.server import FastMCP
 
 from agentscope.mcp import HttpStatelessClient, HttpStatefulClient
+from agentscope.mcp._client_base import get_mcp_server_class
 from agentscope.message import TextBlock
 from agentscope.tool import ToolResponse
+
+
+MCPServer = get_mcp_server_class()
 
 
 async def tool_1(arg1: str, arg2: list[int]) -> str:
@@ -26,7 +29,7 @@ async def tool_1(arg1: str, arg2: list[int]) -> str:
 
 def setup_server() -> None:
     """Set up the streamable HTTP MCP server."""
-    sse_server = FastMCP("StreamableHTTP", port=8002)
+    sse_server = MCPServer("StreamableHTTP", port=8002)
     sse_server.tool(description="A test tool function.")(tool_1)
     sse_server.run(transport="streamable-http")
 

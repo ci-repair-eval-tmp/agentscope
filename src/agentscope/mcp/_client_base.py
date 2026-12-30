@@ -1,12 +1,46 @@
 # -*- coding: utf-8 -*-
 """The base class for MCP clients in AgentScope."""
 from abc import abstractmethod
-from typing import Callable, List
+from importlib import import_module
+from typing import Any, Callable, List
 
 import mcp.types
 
 from .._logging import logger
 from ..message import ImageBlock, Base64Source, AudioBlock, TextBlock
+
+
+_MCP_SERVER_CLASS_CANDIDATES = (
+    ("mcp.server.mcpserver", "MCPServer"),
+    ("mcp.server.fastmcp", "FastMCP"),
+)
+
+_streamable_http = import_module("mcp.client.streamable_http")
+
+streamablehttp_client: Any = getattr(
+    _streamable_http,
+    "streamablehttp_client",
+    getattr(_streamable_http, "streamable_http_client", None),
+)
+if streamablehttp_client is None:
+    raise ImportError(
+        "The installed mcp package does not provide a streamable HTTP "
+        "client.",
+    )
+
+
+def get_mcp_server_class() -> Any:
+    """Get the high-level MCP server class provided by the installed mcp
+    package."""
+    for module_name, class_name in _MCP_SERVER_CLASS_CANDIDATES:
+        try:
+            return getattr(import_module(module_name), class_name)
+        except (ImportError, AttributeError):
+            continue
+    raise ImportError(
+        "The installed mcp package does not provide a high-level MCP server "
+        "class.",
+    )
 
 
 class MCPClientBase:
