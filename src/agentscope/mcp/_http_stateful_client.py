@@ -3,7 +3,13 @@
 from typing import Any, Literal
 
 from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
+
+try:  # mcp<2
+    from mcp.client.streamable_http import streamablehttp_client
+except ImportError:  # mcp>=2 renamed the streamable HTTP client helper
+    from mcp.client.streamable_http import (
+        streamable_http_client as streamablehttp_client,
+    )
 
 from ._stateful_client_base import StatefulClientBase
 
