@@ -21,7 +21,7 @@ minimal_requires = [
     "docstring_parser",
     "json5",
     "json_repair",
-    "mcp",
+    "mcp<2.0.0",
     "numpy",
     "openai",
     "python-datauri",
