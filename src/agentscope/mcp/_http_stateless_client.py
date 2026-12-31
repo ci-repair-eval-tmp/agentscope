@@ -5,12 +5,25 @@ from typing import Any, Callable, Awaitable, Literal, List
 
 import mcp.types
 from mcp import ClientSession
+from mcp.client import streamable_http as _streamable_http
 from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
 
 from . import MCPToolFunction
 from ._client_base import MCPClientBase
 from ..tool import ToolResponse
+
+# The streamable HTTP client was renamed across mcp releases. Resolve the
+# available public name at runtime so AgentScope works with both the old and
+# new mcp client APIs.
+streamablehttp_client = getattr(
+    _streamable_http,
+    "streamable_http_client",
+    getattr(_streamable_http, "streamablehttp_client", None),
+)
+if streamablehttp_client is None:
+    raise ImportError(
+        "The installed mcp package doesn't provide a streamable HTTP client.",
+    )
 
 
 class HttpStatelessClient(MCPClientBase):

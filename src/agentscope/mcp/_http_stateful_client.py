@@ -2,10 +2,23 @@
 """The MCP stateful HTTP client module in AgentScope."""
 from typing import Any, Literal
 
+from mcp.client import streamable_http as _streamable_http
 from mcp.client.sse import sse_client
-from mcp.client.streamable_http import streamablehttp_client
 
 from ._stateful_client_base import StatefulClientBase
+
+# The streamable HTTP client was renamed across mcp releases. Resolve the
+# available public name at runtime so AgentScope works with both the old and
+# new mcp client APIs.
+streamablehttp_client = getattr(
+    _streamable_http,
+    "streamable_http_client",
+    getattr(_streamable_http, "streamablehttp_client", None),
+)
+if streamablehttp_client is None:
+    raise ImportError(
+        "The installed mcp package doesn't provide a streamable HTTP client.",
+    )
 
 
 class HttpStatefulClient(StatefulClientBase):
